@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>《0時盜數》贈票任務</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap');
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #0a0a0a;
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background-color: #18181b;
+            border: 1px solid #3f3f46;
+            border-radius: 12px;
+            padding: 24px;
+            box-sizing: border-box;
+            position: relative;
+        }
+        .glitch-text {
+            color: #ef4444;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .hidden {
+            display: none !important;
+        }
+        #game-area {
+            position: relative;
+            width: 100%;
+            height: 40px;
+            background-color: #27272a;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        #safe-zone {
+            position: absolute;
+            height: 100%;
+            width: 20%;
+            left: 40%;
+            background-color: #22c55e;
+            opacity: 0.5;
+        }
+        #marker {
+            position: absolute;
+            height: 100%;
+            width: 4px;
+            background-color: #ef4444;
+            left: 0;
+            box-shadow: 0 0 10px #ef4444;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            text-align: center;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-size: 16px;
+        }
+        .btn-red {
+            background-color: #ef4444;
+            color: white;
+        }
+        .btn-red:hover {
+            background-color: #dc2626;
+        }
+        .btn-red:disabled {
+            background-color: #52525b;
+            color: #a1a1aa;
+            cursor: not-allowed;
+        }
+        .btn-outline {
+            border: 2px solid #ef4444;
+            color: #ef4444;
+            background: transparent;
+        }
+        .btn-outline:hover {
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+        #certificate {
+            border: 2px dashed #ef4444;
+            padding: 20px;
+            background-color: rgba(239, 68, 68, 0.05);
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="app">
+        
+        <div id="step-intro">
+            <h1 class="text-3xl text-center glitch-text mb-2">0時盜數</h1>
+            <h2 class="text-xl text-center font-bold mb-4 text-zinc-300">贈票拆彈任務</h2>
+            
+            <div class="flex justify-center mb-6">
+                <img src="0時盜數_海報.jpg" alt="0時盜數海報" class="h-56 rounded-md shadow-[0_0_15px_rgba(239,68,68,0.2)] object-contain">
+            </div>
+
+            <div class="space-y-4 mb-6 text-sm text-zinc-400">
+                <p>完成以下任務獲取電影贈票抽獎資格：</p>
+                <div class="bg-zinc-800 p-4 rounded-lg">
+                    <p class="mb-2 text-white font-bold">任務 1：追蹤官方 Instagram</p>
+                    <a href="https://www.instagram.com/kinpletw" target="_blank" id="ig-link" class="btn btn-outline text-sm">點此追蹤 @kinpletw</a>
+                </div>
+            </div>
+
+            <button id="btn-start-game" class="btn btn-red" disabled>請先點擊上方按鈕追蹤 IG 以解鎖遊戲</button>
+        </div>
+
+        <div id="step-game" class="hidden">
+            <h2 class="text-2xl text-center glitch-text mb-2">拆除引爆裝置</h2>
+            <div id="stage-indicator" class="text-center font-bold text-yellow-500 mb-4">第 1/3 階段</div>
+            <p class="text-center text-zinc-400 text-sm mb-6">當紅色游標移動到綠色安全區時，按下拆除按鈕。</p>
+
+            <div class="text-center text-4xl font-mono text-red-500 mb-4" id="countdown-display">
+                01:00
+            </div>
+
+            <div id="game-area">
+                <div id="safe-zone"></div>
+                <div id="marker"></div>
+            </div>
+
+            <p id="game-message" class="text-center text-lg font-bold mb-4 h-6 text-yellow-500"></p>
+
+            <button id="btn-defuse" class="btn btn-red text-xl py-4">拆除炸彈</button>
+            <button id="btn-retry" class="btn btn-outline mt-4 hidden">重新挑戰</button>
+        </div>
+
+        <div id="step-result" class="hidden text-center">
+            <h2 class="text-2xl font-bold text-green-500 mb-4">任務成功</h2>
+            
+            <div class="flex justify-center mb-4">
+                <img src="0時盜數_海報.jpg" alt="0時盜數海報" class="h-40 rounded-md shadow-lg object-contain">
+            </div>
+
+            <div id="certificate">
+                <h3 class="text-xl glitch-text mb-2">0時盜數 拆彈專家認證</h3>
+                <p class="text-zinc-300 text-sm mb-1">認證編號：<span id="cert-id" class="font-mono text-white"></span></p>
+                <p class="text-zinc-300 text-sm mb-1">完成時間：<span id="cert-time" class="font-mono text-white"></span></p>
+                <p class="text-zinc-300 text-sm mt-4">已完成追蹤 @kinpletw 授權</p>
+            </div>
+
+            <div class="bg-zinc-800 p-4 rounded-lg text-left mb-4">
+                <p class="text-sm text-zinc-400 mb-2">請截圖上方證明畫面，並複製以下留言貼至 Facebook 贈票貼文：</p>
+                <textarea id="copy-text" class="w-full bg-zinc-900 border border-zinc-700 rounded p-2 text-white text-sm resize-none h-20" readonly>我已成功拆除炸彈！準備好迎接《0時盜數》的震撼！已追蹤 @kinpletw 請求支援贈票！</textarea>
+                <button id="btn-copy" class="btn btn-outline mt-2 py-2 text-sm">複製留言文字</button>
+            </div>
+
+            <a href="https://www.facebook.com/djkinple" target="_blank" class="btn btn-red">前往 Facebook 留言</a>
+        </div>
+
+    </div>
+
+    <script>
+        const stepIntro = document.getElementById('step-intro');
+        const stepGame = document.getElementById('step-game');
+        const stepResult = document.getElementById('step-result');
+        const igLink = document.getElementById('ig-link');
+        const btnStartGame = document.getElementById('btn-start-game');
+        
+        const marker = document.getElementById('marker');
+        const btnDefuse = document.getElementById('btn-defuse');
+        const btnRetry = document.getElementById('btn-retry');
+        const gameMessage = document.getElementById('game-message');
+        const countdownDisplay = document.getElementById('countdown-display');
+        const stageIndicator = document.getElementById('stage-indicator');
+        const safeZone = document.getElementById('safe-zone');
+
+        const certId = document.getElementById('cert-id');
+        const certTime = document.getElementById('cert-time');
+        const btnCopy = document.getElementById('btn-copy');
+        const copyText = document.getElementById('copy-text');
+
+        let gameActive = false;
+        let markerPos = 0;
+        let markerDirection = 1;
+        let speed = 1.5;
+        let animationFrame;
+        let ms = 0;
+        let currentStage = 1;
+        const maxStages = 3;
+        const stageConfigs = {
+            1: { width: 30, left: 35, speedBase: 1.5 }, 
+            2: { width: 15, left: 42.5, speedBase: 2.2 }, 
+            3: { width: 6, left: 47, speedBase: 3.0 }   
+        };
+
+        const unlockGame = () => {
+            btnStartGame.disabled = false;
+            btnStartGame.innerText = '任務解鎖：點此開始拆彈';
+            btnStartGame.style.boxShadow = '0 0 15px #ef4444';
+        };
+
+        if (sessionStorage.getItem('ig_tracked')) {
+            unlockGame();
+        }
+
+        igLink.addEventListener('click', () => {
+            sessionStorage.setItem('ig_tracked', 'true');
+            unlockGame();
+            
+            setTimeout(() => {
+                if (!stepIntro.classList.contains('hidden')) {
+                    btnStartGame.click();
+                }
+            }, 1500);
+        });
+
+        btnStartGame.addEventListener('click', () => {
+            stepIntro.classList.add('hidden');
+            stepGame.classList.remove('hidden');
+            startGame();
+        });
+
+        function startGame() {
+            currentStage = 1;
+            setupStage();
+        }
+
+        function setupStage() {
+            gameActive = true;
+            markerPos = 0;
+            markerDirection = 1;
+            
+            const config = stageConfigs[currentStage];
+            safeZone.style.width = config.width + '%';
+            safeZone.style.left = config.left + '%';
+            speed = config.speedBase + Math.random() * 0.8; 
+            
+            stageIndicator.innerText = `第 ${currentStage}/${maxStages} 階段`;
+            btnDefuse.classList.remove('hidden');
+            btnDefuse.innerText = '拆除炸彈';
+            btnRetry.classList.add('hidden');
+            
+            gameMessage.innerText = '';
+            gameMessage.className = 'text-center text-lg font-bold mb-4 h-6 text-yellow-500';
+            ms = 99;
+            updateGame();
+            updateTimer();
+        }
+
+        function updateGame() {
+            if (!gameActive) return;
+
+            markerPos += speed * markerDirection;
+            
+            if (markerPos >= 96) { 
+                markerPos = 96;
+                markerDirection = -1;
+            } else if (markerPos <= 0) {
+                markerPos = 0;
+                markerDirection = 1;
+            }
+
+            marker.style.left = markerPos + '%';
+            animationFrame = requestAnimationFrame(updateGame);
+        }
+
+        function updateTimer() {
+            if (!gameActive) return;
+            ms -= 3;
+            if (ms < 0) ms = 99;
+            
+            let displayMs = ms.toString().padStart(2, '0');
+            countdownDisplay.innerText = `00:${displayMs}`;
+            
+            if (gameActive) {
+                setTimeout(updateTimer, 30);
+            }
+        }
+
+        btnDefuse.addEventListener('click', () => {
+            if (!gameActive) return;
+            gameActive = false;
+            cancelAnimationFrame(animationFrame);
+
+            const config = stageConfigs[currentStage];
+            const safeStart = config.left - 1.5; 
+            const safeEnd = config.left + config.width + 1.5;
+
+            if (markerPos >= safeStart && markerPos <= safeEnd) {
+                gameMessage.innerText = `第 ${currentStage} 階段解除！`;
+                gameMessage.className = 'text-center text-lg font-bold mb-4 h-6 text-green-500';
+                btnDefuse.classList.add('hidden');
+                
+                if (currentStage < maxStages) {
+                    currentStage++;
+                    setTimeout(setupStage, 1200);
+                } else {
+                    gameMessage.innerText = '引爆裝置已完全拆除！';
+                    setTimeout(showResult, 1500);
+                }
+            } else {
+                gameMessage.innerText = '引爆！拆除失敗。';
+                gameMessage.className = 'text-center text-lg font-bold mb-4 h-6 text-red-500';
+                btnDefuse.classList.add('hidden');
+                btnRetry.classList.remove('hidden');
+                countdownDisplay.innerText = 'BOOM!';
+            }
+        });
+
+        btnRetry.addEventListener('click', startGame);
+
+        function showResult() {
+            stepGame.classList.add('hidden');
+            stepResult.classList.remove('hidden');
+
+            const now = new Date();
+            const timeString = `${now.getFullYear()}/${(now.getMonth()+1).toString().padStart(2, '0')}/${now.getDate().toString().padStart(2, '0')} ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            const randomId = 'FZ' + Math.floor(Math.random() * 1000000).toString().padStart(6, '0');
+
+            certTime.innerText = timeString;
+            certId.innerText = randomId;
+        }
+
+        btnCopy.addEventListener('click', () => {
+            copyText.select();
+            copyText.setSelectionRange(0, 99999); 
+            document.execCommand('copy');
+            btnCopy.innerText = '已複製！';
+            setTimeout(() => {
+                btnCopy.innerText = '複製留言文字';
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
